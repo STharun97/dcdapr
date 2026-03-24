@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Chivo:wght@300;400;700;900&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,31 +6,31 @@
 
 @layer base {
     :root {
-        --background: 0 0% 100%;
-        --foreground: 0 0% 4%;
+        --background: 210 40% 98%; /* Very light blue/gray */
+        --foreground: 222.2 84% 4.9%;
         --card: 0 0% 100%;
-        --card-foreground: 0 0% 4%;
+        --card-foreground: 222.2 84% 4.9%;
         --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 4%;
-        --primary: 224 100% 33%;
-        --primary-foreground: 0 0% 100%;
-        --secondary: 220 14% 96%;
-        --secondary-foreground: 220 9% 8%;
-        --muted: 220 14% 98%;
-        --muted-foreground: 220 9% 46%;
-        --accent: 220 14% 96%;
-        --accent-foreground: 220 9% 8%;
-        --destructive: 0 84% 60%;
-        --destructive-foreground: 0 0% 100%;
-        --border: 220 13% 91%;
-        --input: 220 14% 96%;
-        --ring: 224 100% 33%;
-        --radius: 0;
+        --popover-foreground: 222.2 84% 4.9%;
+        --primary: 250 84% 54%; /* Vibrant Indigo */
+        --primary-foreground: 210 40% 98%;
+        --secondary: 210 40% 96.1%;
+        --secondary-foreground: 222.2 47.4% 11.2%;
+        --muted: 210 40% 96.1%;
+        --muted-foreground: 215.4 16.3% 46.9%;
+        --accent: 210 40% 96.1%;
+        --accent-foreground: 222.2 47.4% 11.2%;
+        --destructive: 0 84.2% 60.2%;
+        --destructive-foreground: 210 40% 98%;
+        --border: 214.3 31.8% 91.4%;
+        --input: 214.3 31.8% 91.4%;
+        --ring: 250 84% 54%;
+        --radius: 1rem;
         
         /* Custom brand colors */
-        --brand-blue: 224 100% 33%;
-        --brand-genuine: 160 84% 39%;
-        --brand-fake: 0 84% 50%;
+        --brand-blue: 250 84% 54%; /* Vibrant Indigo */
+        --brand-genuine: 142 71% 45%; /* Emerald */
+        --brand-fake: 346 87% 53%; /* Rose */
     }
 }
 
@@ -41,84 +41,96 @@
     
     body {
         @apply bg-background text-foreground antialiased;
-        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-family: 'Inter', sans-serif;
     }
     
     h1, h2, h3, h4, h5, h6 {
-        font-family: 'Chivo', sans-serif;
-        @apply font-bold tracking-tight;
+        font-family: 'Outfit', sans-serif;
+        @apply tracking-tight;
     }
 }
 
-/* Swiss Design Aesthetic */
+/* Typography styles */
 .font-heading {
-    font-family: 'Chivo', sans-serif;
+    font-family: 'Outfit', sans-serif;
 }
 
 .font-body {
-    font-family: 'IBM Plex Sans', sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 
-/* Sharp edges for all interactive elements */
-.btn-sharp {
-    @apply rounded-none transition-colors duration-200;
+/* Glassmorphism primitives */
+.glass-panel {
+    @apply bg-white/70 backdrop-blur-xl border border-white/40 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-2xl;
 }
 
-/* Card styling - no shadow, border only */
-.card-swiss {
-    @apply bg-white border border-gray-200 rounded-none;
-}
-
-/* Input styling */
-.input-swiss {
-    @apply bg-gray-50 border-0 border-b-2 border-gray-200 rounded-none px-4 py-3;
-    @apply focus:border-[#002FA7] focus:ring-0 focus:outline-none;
-    @apply transition-colors duration-200;
-}
-
-/* Glassmorphism header */
 .glass-header {
-    @apply bg-white/80 backdrop-blur-md border-b border-gray-100;
+    @apply bg-white/70 backdrop-blur-xl border-b border-gray-200/50 shadow-sm transition-all duration-300;
 }
 
-/* Status badges */
+/* Component primitives */
+.card-modern {
+    @apply bg-white rounded-2xl border border-gray-100 shadow-[0_2px_20px_rgb(0,0,0,0.04)] transition-all duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)];
+}
+
+.card-swiss {
+    @apply card-modern; /* Backward compatibility */
+}
+
+.btn-premium {
+    @apply rounded-xl font-medium transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-md;
+}
+
+.btn-sharp {
+    @apply btn-premium; /* Backward compatibility */
+}
+
+.input-modern {
+    @apply bg-gray-50/50 border border-gray-200 rounded-xl px-4 py-3 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all duration-200 shadow-sm;
+}
+
+.input-swiss {
+    @apply input-modern; /* Backward compatibility */
+}
+
+/* Badges */
 .badge-genuine {
-    @apply bg-emerald-50 text-emerald-700 border border-emerald-200;
+    @apply bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-full px-3 py-1 font-medium shadow-sm transition-all hover:bg-emerald-100;
 }
 
 .badge-fake {
-    @apply bg-red-50 text-red-700 border border-red-200;
+    @apply bg-rose-50 text-rose-700 border border-rose-100 rounded-full px-3 py-1 font-medium shadow-sm transition-all hover:bg-rose-100;
 }
 
-/* Noise texture overlay */
-.noise-texture {
-    position: relative;
+/* Gradients */
+.bg-gradient-primary {
+    @apply bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700;
 }
 
-.noise-texture::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    opacity: 0.02;
-    pointer-events: none;
-    z-index: 0;
+.bg-gradient-surface {
+    @apply bg-gradient-to-br from-white to-indigo-50/30;
 }
 
-/* Utility for content on top of noise */
-.noise-content {
-    position: relative;
-    z-index: 1;
+.text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-600;
 }
 
-/* Animation classes */
+.text-gradient-fake {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-rose-500 to-red-600;
+}
+
+.text-gradient-genuine {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-emerald-500 to-teal-600;
+}
+
+/* Animation utilities */
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
-    animation: fadeIn 0.3s ease-out forwards;
+    animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes slideUp {
@@ -127,14 +139,17 @@
 }
 
 .animate-slide-up {
-    animation: slideUp 0.4s ease-out forwards;
+    animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Staggered animation delays */
-.delay-100 { animation-delay: 100ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
-.delay-400 { animation-delay: 400ms; }
+@keyframes pulse-glow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.animate-pulse-glow {
+    animation: pulse-glow 3s ease-in-out infinite;
+}
 
 /* Confidence meter animation */
 @keyframes fillMeter {
@@ -145,22 +160,18 @@
     animation: fillMeter 0.8s ease-out forwards;
 }
 
-/* Hover effects for interactive elements */
+.delay-100 { animation-delay: 100ms; }
+.delay-200 { animation-delay: 200ms; }
+.delay-300 { animation-delay: 300ms; }
+.delay-400 { animation-delay: 400ms; }
+
+/* Interactive hover effects */
 .hover-lift {
-    @apply transition-transform duration-200;
+    @apply transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg;
 }
 
-.hover-lift:hover {
-    transform: translateY(-2px);
-}
-
-/* Button hover - invert colors */
-.btn-invert {
-    @apply transition-all duration-200;
-}
-
-.btn-invert:hover {
-    @apply bg-black text-white;
+.hover-glow {
+    @apply transition-shadow duration-300 hover:shadow-[0_0_20px_rgba(79,70,229,0.3)];
 }
 
 /* Table styling */
@@ -169,11 +180,11 @@
 }
 
 .table-swiss th {
-    @apply font-heading font-bold uppercase text-xs tracking-wider text-gray-500 pb-3 border-b-2 border-gray-900;
+    @apply font-heading font-semibold text-xs uppercase tracking-wider text-gray-500 pb-3 border-b border-gray-200;
 }
 
 .table-swiss td {
-    @apply py-4 border-b border-gray-100;
+    @apply py-4 border-b border-gray-50 text-sm;
 }
 
 /* Scrollbar styling */
@@ -183,25 +194,25 @@
 }
 
 ::-webkit-scrollbar-track {
-    @apply bg-gray-100;
+    @apply bg-transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    @apply bg-gray-300 rounded-none;
+    @apply bg-gray-200 rounded-full;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    @apply bg-gray-400;
+    @apply bg-gray-300;
 }
 
 /* Focus styles */
 *:focus-visible {
-    @apply outline-none ring-2 ring-[#002FA7] ring-offset-2;
+    @apply outline-none ring-2 ring-indigo-500 ring-offset-2;
 }
 
 /* Selection color */
 ::selection {
-    @apply bg-[#002FA7] text-white;
+    @apply bg-indigo-500/30 text-indigo-900;
 }
 
 @layer base {

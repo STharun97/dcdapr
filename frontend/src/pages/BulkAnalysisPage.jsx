@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Upload, FileText, Download, Loader2, CheckCircle, AlertTriangle, X } from "lucide-react";
+import { Upload, FileText, Download, Loader2, CheckCircle, AlertTriangle, X, CloudUpload, HardDrive, Cpu, ScanLine } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Progress } from "../components/ui/progress";
@@ -42,10 +42,27 @@ const BulkAnalysisPage = () => {
     const selectedFile = e.target.files[0];
     if (selectedFile) {
       if (!selectedFile.name.endsWith('.csv')) {
-        toast.error("Please select a CSV file");
+        toast.error("Please select a valid CSV file");
         return;
       }
       setFile(selectedFile);
+      setResults(null);
+    }
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    const droppedFile = e.dataTransfer.files[0];
+    if (droppedFile) {
+      if (!droppedFile.name.endsWith('.csv')) {
+        toast.error("Please drop a CSV file");
+        return;
+      }
+      setFile(droppedFile);
       setResults(null);
     }
   };
@@ -70,7 +87,7 @@ const BulkAnalysisPage = () => {
       );
       setResults(response.data);
       setShowResults(true);
-      toast.success(`Analyzed ${response.data.total_analyzed} reviews`);
+      toast.success(`Successfully analyzed ${response.data.total_analyzed} reviews!`);
     } catch (error) {
       console.error("Upload error:", error);
       toast.error(error.response?.data?.detail || "Failed to analyze CSV");
@@ -89,13 +106,13 @@ const BulkAnalysisPage = () => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `predictions_export.${format}`;
+      a.download = `review_analysis_export.${format}`;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
       
-      toast.success(`Exported as ${format.toUpperCase()}`);
+      toast.success(`Exported successfully as ${format.toUpperCase()}`);
     } catch (error) {
       console.error("Export error:", error);
       toast.error("Failed to export data");
@@ -103,38 +120,44 @@ const BulkAnalysisPage = () => {
   };
 
   const downloadTemplate = () => {
-    const template = "review_text,product_name,rating\n\"Your review text here\",\"Product Name\",5\n\"Another review\",\"Another Product\",4";
+    const template = "review_text,product_name,rating\n\"Your review text here\",\"Product Name\",5\n\"Another review\",\"Another Product\",4\n\"Best item ever!!!\",\"Example Product\",5";
     const blob = new Blob([template], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'review_template.csv';
+    a.download = 'reviewguard_template.csv';
     document.body.appendChild(a);
     a.click();
     window.URL.revokeObjectURL(url);
     document.body.removeChild(a);
   };
 
-  const truncateText = (text, maxLength = 80) => {
+  const truncateText = (text, maxLength = 70) => {
     if (text.length <= maxLength) return text;
     return text.substring(0, maxLength) + "...";
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-[calc(100vh-64px)] bg-gray-50/30 relative overflow-hidden">
+      {/* Background Decorative Blurs */}
+      <div className="absolute top-0 right-10 w-[400px] h-[400px] bg-blue-500/10 rounded-full blur-[100px] -z-10" />
+      <div className="absolute top-40 left-10 w-[400px] h-[400px] bg-indigo-500/10 rounded-full blur-[100px] -z-10" />
+      <div className="absolute bottom-10 right-1/4 w-[300px] h-[300px] bg-violet-500/10 rounded-full blur-[80px] -z-10" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 relative z-10 animate-fade-in">
+        
         {/* Header */}
-        <div className="flex items-center justify-between mb-8" data-testid="bulk-header">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-brand-blue flex items-center justify-center">
-              <Upload className="w-5 h-5 text-white" strokeWidth={1.5} />
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10" data-testid="bulk-header">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 bg-white rounded-2xl shadow-sm border border-gray-100 flex items-center justify-center text-indigo-600 flex-shrink-0">
+              <CloudUpload className="w-7 h-7" strokeWidth={2} />
             </div>
             <div>
-              <h1 className="font-heading text-2xl font-bold tracking-tight">
-                BULK ANALYSIS
+              <h1 className="font-heading text-3xl md:text-4xl font-extrabold tracking-tight text-gray-900">
+                Bulk Analysis
               </h1>
-              <p className="text-sm text-gray-500">
-                Upload CSV to analyze multiple reviews
+              <p className="text-sm md:text-base font-medium text-gray-500 mt-1">
+                Upload massive datasets to instantly identify review authenticity at scale
               </p>
             </div>
           </div>
@@ -142,213 +165,265 @@ const BulkAnalysisPage = () => {
           {/* Export Buttons */}
           <div className="flex items-center gap-2">
             <Button
-              data-testid="export-csv-btn"
               onClick={() => handleExport('csv')}
               variant="outline"
-              className="rounded-none border-gray-200"
+              className="rounded-xl border-gray-200 hover:bg-white shadow-sm font-medium"
             >
-              <Download className="w-4 h-4 mr-2" strokeWidth={1.5} />
-              CSV
+              <Download className="w-4 h-4 mr-2 text-indigo-500" />
+              Export CSV
             </Button>
             <Button
-              data-testid="export-json-btn"
               onClick={() => handleExport('json')}
               variant="outline"
-              className="rounded-none border-gray-200"
+              className="rounded-xl border-gray-200 hover:bg-white shadow-sm font-medium"
             >
-              <Download className="w-4 h-4 mr-2" strokeWidth={1.5} />
-              JSON
+              <Download className="w-4 h-4 mr-2 text-violet-500" />
+              Export JSON
             </Button>
           </div>
         </div>
 
-        {/* Upload Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Upload Card */}
-          <div className="card-swiss p-6" data-testid="upload-card">
-            <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-100">
-              <FileText className="w-5 h-5 text-brand-blue" strokeWidth={1.5} />
-              <h2 className="font-heading text-sm uppercase tracking-wider font-bold">
-                Upload CSV
-              </h2>
-            </div>
-            
-            {/* Drop Zone */}
-            <div
-              className={`
-                border-2 border-dashed p-8 text-center cursor-pointer
-                transition-colors duration-200
-                ${file ? 'border-brand-blue bg-blue-50/30' : 'border-gray-200 hover:border-gray-300'}
-              `}
-              onClick={() => fileInputRef.current?.click()}
-              data-testid="drop-zone"
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv"
-                onChange={handleFileChange}
-                className="hidden"
-                data-testid="file-input"
-              />
-              
-              {file ? (
-                <div className="flex items-center justify-center gap-3">
-                  <FileText className="w-8 h-8 text-brand-blue" strokeWidth={1.5} />
-                  <div className="text-left">
-                    <p className="font-medium text-gray-900">{file.name}</p>
-                    <p className="text-sm text-gray-500">
-                      {(file.size / 1024).toFixed(1)} KB
-                    </p>
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 mb-10">
+          
+          {/* Left Column: Upload Section */}
+          <div className="lg:col-span-3 space-y-6">
+            <div className="card-modern p-1 relative overflow-hidden bg-gradient-to-br from-indigo-100 to-white">
+              <div className="bg-white/70 backdrop-blur-md rounded-xl p-6 sm:p-8 h-full border border-white">
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="bg-indigo-50 p-2 rounded-lg text-indigo-600">
+                    <HardDrive className="w-5 h-5" />
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setFile(null);
-                    }}
-                    className="ml-4"
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
+                  <h2 className="font-heading text-lg font-bold text-gray-900">
+                    Upload Dataset
+                  </h2>
                 </div>
-              ) : (
-                <>
-                  <Upload className="w-12 h-12 text-gray-300 mx-auto mb-4" strokeWidth={1} />
-                  <p className="text-gray-600 mb-2">
-                    Click to upload or drag and drop
-                  </p>
-                  <p className="text-xs text-gray-400">CSV file (max 1000 reviews)</p>
-                </>
-              )}
+                
+                {/* Drag and Drop Zone */}
+                <div
+                  className={`
+                    border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all duration-300
+                    ${file ? 'border-indigo-400 bg-indigo-50/50 shadow-inner' : 'border-gray-300 hover:border-indigo-400 hover:bg-gray-50'}
+                  `}
+                  onDragOver={handleDragOver}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                  data-testid="drop-zone"
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".csv"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    data-testid="file-input"
+                  />
+                  
+                  {file ? (
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                      <div className="p-4 bg-white rounded-xl shadow-sm border border-gray-100 text-indigo-600">
+                        <FileText className="w-10 h-10" />
+                      </div>
+                      <div className="text-center sm:text-left">
+                        <p className="font-bold text-gray-900 text-lg mb-1">{file.name}</p>
+                        <Badge variant="secondary" className="bg-white text-gray-500 px-3 border border-gray-100">
+                          {(file.size / 1024).toFixed(1)} KB CSV Document
+                        </Badge>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setFile(null);
+                        }}
+                        className="sm:ml-4 bg-white hover:bg-rose-50 hover:text-rose-600 rounded-full h-10 w-10 shadow-sm border border-gray-100"
+                      >
+                        <X className="w-5 h-5" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center">
+                      <div className="p-4 bg-indigo-50 rounded-full text-indigo-600 mb-4 ring-8 ring-indigo-50/50">
+                        <Upload className="w-8 h-8" strokeWidth={2} />
+                      </div>
+                      <p className="font-bold text-gray-700 text-lg mb-1">
+                        Click or drag file to this area
+                      </p>
+                      <p className="text-sm text-gray-500 font-medium">
+                        Supported format: <span className="text-indigo-600 font-bold">.CSV</span> (up to 1,000 rows limit)
+                      </p>
+                    </div>
+                  )}
+                </div>
+                
+                {/* Settings & Action Row */}
+                <div className="mt-6 grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="flex items-center gap-1.5 text-xs uppercase tracking-widest font-bold text-gray-500 mb-2 pl-1">
+                      <Cpu className="w-3.5 h-3.5" /> AI Engine
+                    </label>
+                    <Select value={model} onValueChange={setModel}>
+                      <SelectTrigger className="w-full bg-white border-gray-200 rounded-xl h-12 shadow-sm font-medium">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl border-gray-100 shadow-xl">
+                        <SelectItem value="auto">Auto (Ensemble Router)</SelectItem>
+                        <SelectItem value="traditional">Traditional ML (Fastest)</SelectItem>
+                        <SelectItem value="lstm">LSTM Deep Learning (Detailed)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex items-end">
+                    <Button
+                      data-testid="analyze-csv-btn"
+                      onClick={handleUpload}
+                      disabled={!file || isAnalyzing}
+                      className="w-full h-12 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl text-base font-bold shadow-md shadow-indigo-500/20 transition-all hover:shadow-indigo-500/40"
+                    >
+                      {isAnalyzing ? (
+                        <>
+                          <Loader2 className="w-5 h-5 mr-3 animate-spin" />
+                          Processing Dataset...
+                        </>
+                      ) : (
+                        <>
+                          <ScanLine className="w-5 h-5 mr-3" strokeWidth={2} />
+                          Analyze Dataset
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </div>
-            
-            {/* Model Selection */}
-            <div className="mt-6">
-              <label className="block text-xs uppercase tracking-wider text-gray-500 mb-2">
-                Model Selection
-              </label>
-              <Select value={model} onValueChange={setModel}>
-                <SelectTrigger className="rounded-none" data-testid="model-select">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="auto">Auto (Best Available)</SelectItem>
-                  <SelectItem value="traditional">Traditional ML (TF-IDF)</SelectItem>
-                  <SelectItem value="lstm">LSTM (Deep Learning)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            
-            {/* Upload Button */}
-            <Button
-              data-testid="analyze-csv-btn"
-              onClick={handleUpload}
-              disabled={!file || isAnalyzing}
-              className="w-full mt-6 bg-brand-blue hover:bg-black text-white rounded-none"
-            >
-              {isAnalyzing ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ANALYZING...
-                </>
-              ) : (
-                <>
-                  <Upload className="w-4 h-4 mr-2" strokeWidth={1.5} />
-                  ANALYZE CSV
-                </>
-              )}
-            </Button>
           </div>
           
-          {/* Instructions Card */}
-          <div className="card-swiss p-6">
-            <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-100">
-              <h2 className="font-heading text-sm uppercase tracking-wider font-bold">
-                CSV Format
-              </h2>
-            </div>
-            
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-medium text-gray-900 mb-2">Required Column:</h3>
-                <code className="text-sm bg-gray-100 px-2 py-1">review_text</code>
+          {/* Right Column: Instructions */}
+          <div className="lg:col-span-2 space-y-6">
+            <div className="card-modern p-6 sm:p-8 bg-white/80 backdrop-blur-sm h-full flex flex-col">
+              <div className="flex items-center gap-2 mb-6">
+                <div className="bg-amber-50 p-2 rounded-lg text-amber-500">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <h2 className="font-heading text-lg font-bold text-gray-900">
+                  Data Format Guide
+                </h2>
               </div>
               
-              <div>
-                <h3 className="font-medium text-gray-900 mb-2">Optional Columns:</h3>
-                <div className="flex gap-2">
-                  <code className="text-sm bg-gray-100 px-2 py-1">product_name</code>
-                  <code className="text-sm bg-gray-100 px-2 py-1">rating</code>
+              <div className="flex-1 space-y-6">
+                <div>
+                  <h3 className="text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-rose-500" /> Required Column
+                  </h3>
+                  <code className="text-sm text-rose-700 bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-100 font-semibold shadow-sm block w-fit">review_text</code>
+                </div>
+                
+                <div>
+                  <h3 className="text-sm font-bold text-gray-700 mb-2 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-indigo-500" /> Optional Metadata
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    <code className="text-sm text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100 font-semibold shadow-sm">product_name</code>
+                    <code className="text-sm text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100 font-semibold shadow-sm">rating</code>
+                  </div>
+                </div>
+                
+                <div className="bg-gray-900 text-gray-300 p-5 rounded-xl font-mono text-xs sm:text-sm shadow-inner overflow-x-auto">
+                  <p className="text-gray-500 mb-3 italic"># Data.csv Example:</p>
+                  <p className="text-emerald-400 mb-1">review_text,product_name,rating</p>
+                  <p className="mb-1">"Excellent case! Fits perfectly",Phone Case Pro,5</p>
+                  <p>"Terrible battery life.",Smart Watch v2,2</p>
                 </div>
               </div>
               
-              <div className="bg-gray-50 p-4 font-mono text-xs">
-                <p className="text-gray-500 mb-2"># Example CSV:</p>
-                <p>review_text,product_name,rating</p>
-                <p>"Great product!",Phone Case,5</p>
-                <p>"Average quality",Charger,3</p>
+              <div className="mt-8 pt-6 border-t border-gray-100">
+                <Button
+                  variant="outline"
+                  onClick={downloadTemplate}
+                  className="w-full rounded-xl border-dashed border-2 hover:bg-gray-50 hover:border-indigo-400 hover:text-indigo-600 transition-all font-medium h-12"
+                  data-testid="download-template-btn"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Download CSV Template
+                </Button>
               </div>
-              
-              <Button
-                variant="outline"
-                onClick={downloadTemplate}
-                className="w-full rounded-none"
-                data-testid="download-template-btn"
-              >
-                <Download className="w-4 h-4 mr-2" strokeWidth={1.5} />
-                Download Template
-              </Button>
             </div>
           </div>
         </div>
 
-        {/* Results Summary */}
+        {/* Results Summary Bento Box */}
         {results && (
-          <div className="card-swiss p-6 mb-6 animate-slide-up" data-testid="results-summary">
-            <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-              <h2 className="font-heading text-sm uppercase tracking-wider font-bold">
-                Analysis Results
-              </h2>
+          <div className="animate-slide-up bg-white rounded-3xl p-6 sm:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 mb-10 relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500" />
+            
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-indigo-50 rounded-xl text-indigo-600">
+                  <ScanLine className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="font-heading text-2xl font-bold text-gray-900">
+                    Scan Results
+                  </h2>
+                  <p className="text-sm font-medium text-gray-500">
+                    Successfully processed {results.total_analyzed} items
+                  </p>
+                </div>
+              </div>
               <Button
-                variant="outline"
-                size="sm"
                 onClick={() => setShowResults(true)}
-                className="rounded-none"
+                className="btn-premium bg-gray-900 hover:bg-black text-white px-6 w-full sm:w-auto"
               >
-                View All
+                View Detailed Grid
               </Button>
             </div>
             
-            <div className="grid grid-cols-3 gap-6">
-              <div className="text-center">
-                <p className="font-heading text-4xl font-bold">{results.total_analyzed}</p>
-                <p className="text-xs uppercase tracking-wider text-gray-500">Total Analyzed</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              {/* Total Card */}
+              <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100">
+                <p className="text-xs uppercase font-bold tracking-widest text-gray-400 mb-2">Total Extracted</p>
+                <p className="font-heading text-5xl font-black text-gray-900">{results.total_analyzed}</p>
               </div>
-              <div className="text-center">
-                <p className="font-heading text-4xl font-bold text-brand-genuine">{results.genuine_count}</p>
-                <p className="text-xs uppercase tracking-wider text-gray-500">Genuine</p>
+              
+              {/* Genuine Card */}
+              <div className="bg-gradient-to-br from-emerald-50 to-emerald-100/50 p-6 rounded-2xl border border-emerald-100 relative overflow-hidden">
+                <div className="absolute -right-4 -bottom-4 opacity-10">
+                  <CheckCircle className="w-24 h-24 text-emerald-600" />
+                </div>
+                <div className="flex justify-between items-start mb-2 relative z-10">
+                  <p className="text-xs uppercase font-bold tracking-widest text-emerald-700/70">Verified Genuine</p>
+                  <Badge className="bg-emerald-500 text-white border-0 shadow-sm">{((results.genuine_count / results.total_analyzed) * 100).toFixed(0)}%</Badge>
+                </div>
+                <p className="font-heading text-5xl font-black text-emerald-600 relative z-10">{results.genuine_count}</p>
               </div>
-              <div className="text-center">
-                <p className="font-heading text-4xl font-bold text-brand-fake">{results.fake_count}</p>
-                <p className="text-xs uppercase tracking-wider text-gray-500">Fake</p>
+              
+              {/* Fake Card */}
+              <div className="bg-gradient-to-br from-rose-50 to-rose-100/50 p-6 rounded-2xl border border-rose-100 relative overflow-hidden">
+                <div className="absolute -right-4 -bottom-4 opacity-10">
+                  <AlertTriangle className="w-24 h-24 text-rose-600" />
+                </div>
+                <div className="flex justify-between items-start mb-2 relative z-10">
+                  <p className="text-xs uppercase font-bold tracking-widest text-rose-700/70">Flagged Fake</p>
+                  <Badge className="bg-rose-500 text-white border-0 shadow-sm">{((results.fake_count / results.total_analyzed) * 100).toFixed(0)}%</Badge>
+                </div>
+                <p className="font-heading text-5xl font-black text-rose-600 relative z-10">{results.fake_count}</p>
               </div>
             </div>
             
-            {/* Progress Bar */}
-            <div className="mt-6">
-              <div className="flex justify-between text-xs text-gray-500 mb-2">
-                <span>Genuine: {((results.genuine_count / results.total_analyzed) * 100).toFixed(1)}%</span>
-                <span>Fake: {((results.fake_count / results.total_analyzed) * 100).toFixed(1)}%</span>
+            {/* Visual Distribution Bar */}
+            <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100">
+              <div className="flex justify-between text-sm font-bold mb-3">
+                <span className="text-emerald-600 flex items-center gap-1.5"><CheckCircle className="w-4 h-4"/> Genuine ({((results.genuine_count / results.total_analyzed) * 100).toFixed(1)}%)</span>
+                <span className="text-rose-600 flex items-center gap-1.5">Fake ({((results.fake_count / results.total_analyzed) * 100).toFixed(1)}%) <AlertTriangle className="w-4 h-4"/></span>
               </div>
-              <div className="h-3 bg-gray-100 flex overflow-hidden">
+              <div className="h-4 bg-gray-200 rounded-full flex overflow-hidden shadow-inner">
                 <div 
-                  className="bg-brand-genuine"
+                  className="bg-gradient-to-r from-emerald-400 to-emerald-500 hover:brightness-110 transition-all"
                   style={{ width: `${(results.genuine_count / results.total_analyzed) * 100}%` }}
                 />
                 <div 
-                  className="bg-brand-fake"
+                  className="bg-gradient-to-l from-rose-400 to-rose-500 hover:brightness-110 transition-all"
                   style={{ width: `${(results.fake_count / results.total_analyzed) * 100}%` }}
                 />
               </div>
@@ -356,67 +431,87 @@ const BulkAnalysisPage = () => {
           </div>
         )}
 
-        {/* Results Dialog */}
+        {/* Results Full Screen Dialog */}
         <Dialog open={showResults} onOpenChange={setShowResults}>
-          <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden rounded-none" data-testid="results-dialog">
-            <DialogHeader>
-              <DialogTitle className="font-heading text-lg uppercase tracking-wider">
-                Bulk Analysis Results
-              </DialogTitle>
-              <DialogDescription>
-                {results?.total_analyzed} reviews analyzed
-              </DialogDescription>
-            </DialogHeader>
+          <DialogContent className="max-w-6xl max-h-[85vh] overflow-hidden rounded-[24px] p-0 border-0 shadow-2xl" data-testid="results-dialog">
+            
+            <div className="p-6 border-b border-gray-100 bg-gray-50/80 backdrop-blur-md flex items-center justify-between sticky top-0 z-10">
+              <div>
+                <DialogTitle className="font-heading text-2xl font-bold text-gray-900 mb-1">
+                  Detailed Analysis Log
+                </DialogTitle>
+                <DialogDescription className="font-medium text-gray-500">
+                  Complete breakdown of {results?.total_analyzed} items processed by the {model === 'auto' ? 'Ensemble' : model.toUpperCase()} model.
+                </DialogDescription>
+              </div>
+              <div className="hidden sm:flex items-center gap-3">
+                <Badge variant="outline" className="bg-white border-emerald-200 text-emerald-700 px-3 py-1 font-bold">
+                  {results?.genuine_count} Genuine
+                </Badge>
+                <Badge variant="outline" className="bg-white border-rose-200 text-rose-700 px-3 py-1 font-bold">
+                  {results?.fake_count} Fake
+                </Badge>
+              </div>
+            </div>
             
             {results && (
-              <div className="overflow-auto max-h-[60vh]">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="font-heading text-xs uppercase">Review</TableHead>
-                      <TableHead className="font-heading text-xs uppercase">Product</TableHead>
-                      <TableHead className="font-heading text-xs uppercase">Rating</TableHead>
-                      <TableHead className="font-heading text-xs uppercase">Result</TableHead>
-                      <TableHead className="font-heading text-xs uppercase text-right">Confidence</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {results.results.map((result, index) => (
-                      <TableRow key={result.id || index}>
-                        <TableCell className="max-w-xs">
-                          <p className="text-sm truncate">{truncateText(result.original_text)}</p>
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-sm text-gray-500">{result.product_name || '-'}</span>
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-sm">{result.rating || '-'}</span>
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            className={`rounded-none font-heading text-xs ${
-                              result.is_fake ? 'badge-fake' : 'badge-genuine'
-                            }`}
-                          >
-                            {result.is_fake ? (
-                              <AlertTriangle className="w-3 h-3 mr-1" />
-                            ) : (
-                              <CheckCircle className="w-3 h-3 mr-1" />
-                            )}
-                            {result.prediction}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <span className="font-semibold">{result.confidence}%</span>
-                        </TableCell>
+              <div className="overflow-auto h-[60vh] bg-white p-6">
+                <div className="rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                  <Table>
+                    <TableHeader className="bg-gray-50">
+                      <TableRow className="border-b-gray-200">
+                        <TableHead className="font-bold text-xs uppercase tracking-wider text-gray-500 h-12 px-6">Review Content</TableHead>
+                        <TableHead className="font-bold text-xs uppercase tracking-wider text-gray-500 h-12 w-[150px]">Product Info</TableHead>
+                        <TableHead className="font-bold text-xs uppercase tracking-wider text-gray-500 h-12 text-center w-[100px]">Stars</TableHead>
+                        <TableHead className="font-bold text-xs uppercase tracking-wider text-gray-500 h-12 text-center w-[140px]">Verdict</TableHead>
+                        <TableHead className="font-bold text-xs uppercase tracking-wider text-gray-500 h-12 text-right px-6 w-[120px]">Confidence</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {results.results.map((result, index) => (
+                        <TableRow key={result.id || index} className="hover:bg-gray-50 transition-colors border-b-gray-100 group">
+                          <TableCell className="px-6 py-4">
+                            <p className="text-sm text-gray-700 font-medium leading-relaxed">{truncateText(result.original_text, 100)}</p>
+                          </TableCell>
+                          <TableCell className="py-4">
+                            <Badge variant="secondary" className="bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors border-0 font-semibold truncate max-w-[130px]" title={result.product_name || 'N/A'}>
+                              {result.product_name || 'N/A'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="py-4 text-center">
+                            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-50 text-amber-600 font-bold text-xs border border-amber-100">
+                              {result.rating || '-'}
+                            </span>
+                          </TableCell>
+                          <TableCell className="py-4 text-center">
+                            <Badge
+                              className={`rounded-lg font-bold text-xs px-2.5 py-1 ${
+                                result.is_fake ? 'bg-rose-100 text-rose-700 hover:bg-rose-200 border-0' : 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-0'
+                              }`}
+                            >
+                              {result.is_fake ? "FAKE" : "GENUINE"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right px-6 py-4">
+                            <span className={`font-black tracking-tight ${result.confidence >= 90 ? 'text-gray-900' : 'text-gray-500'}`}>{result.confidence}%</span>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               </div>
             )}
+            
+            <div className="p-4 border-t border-gray-100 bg-gray-50 flex justify-end">
+              <Button onClick={() => setShowResults(false)} className="rounded-xl px-8 font-bold">
+                Close Results
+              </Button>
+            </div>
+            
           </DialogContent>
         </Dialog>
+
       </div>
     </div>
   );

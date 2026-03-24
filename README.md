@@ -40,9 +40,9 @@ The backend is built with FastAPI and Python.
 
 5. Start the server:
    ```bash
-   python -m uvicorn server:app --reload
+   python run_backend.py
    ```
-   The backend will start at `http://localhost:8000`.
+   The backend will start at `http://localhost:8002`.
 
 ### 2. Frontend Setup
 
@@ -55,7 +55,7 @@ The frontend is built with React.
 
 2. Install dependencies (if not already installed):
    ```bash
-   npm install
+   npm install --legacy-peer-deps
    ```
 
 3. Start the development server:

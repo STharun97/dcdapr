@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { BarChart3, TrendingUp, AlertTriangle, CheckCircle, Loader2, RefreshCw, Cpu } from "lucide-react";
+import { BarChart3, TrendingUp, AlertTriangle, CheckCircle, Loader2, RefreshCw, Cpu, Activity } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import { Progress } from "../components/ui/progress";
@@ -51,8 +51,8 @@ const DashboardPage = () => {
   };
 
   const pieData = stats ? [
-    { name: "Genuine", value: stats.genuine_count, color: "#059669" },
-    { name: "Fake", value: stats.fake_count, color: "#DC2626" },
+    { name: "Genuine", value: stats.genuine_count, color: "#10b981" },
+    { name: "Fake", value: stats.fake_count, color: "#f43f5e" },
   ] : [];
 
   const modelMetricsData = metrics?.metrics ? Object.entries(metrics.metrics).map(([name, data]) => ({
@@ -74,276 +74,287 @@ const DashboardPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center" data-testid="loading-state">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-blue" />
+      <div className="min-h-[calc(100vh-64px)] flex items-center justify-center bg-gray-50/50">
+        <Loader2 className="w-10 h-10 animate-spin text-indigo-500" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="min-h-[calc(100vh-64px)] bg-gray-50/30 relative overflow-hidden">
+      {/* Background Decorative Blur */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-500/5 rounded-full blur-[100px] -z-10" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-violet-500/5 rounded-full blur-[100px] -z-10" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 relative z-10 animate-fade-in">
+        
         {/* Header */}
-        <div className="flex items-center justify-between mb-8" data-testid="dashboard-header">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-brand-blue flex items-center justify-center">
-              <BarChart3 className="w-5 h-5 text-white" strokeWidth={1.5} />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-white rounded-2xl shadow-sm border border-gray-100 flex items-center justify-center text-indigo-600">
+              <Activity className="w-6 h-6" strokeWidth={2} />
             </div>
             <div>
-              <h1 className="font-heading text-2xl font-bold tracking-tight">
-                DASHBOARD
+              <h1 className="font-heading text-3xl font-extrabold tracking-tight text-gray-900">
+                System Intelligence
               </h1>
-              <p className="text-sm text-gray-500">
-                System performance and analytics
+              <p className="text-sm font-medium text-gray-500 mt-1">
+                Real-time performance metrics and ML model analytics
               </p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <Button
-              data-testid="refresh-button"
               onClick={fetchData}
               variant="outline"
-              className="rounded-none border-gray-200 hover:bg-white"
+              className="rounded-xl border-gray-200 hover:bg-gray-50 hover:text-indigo-600 transition-colors bg-white shadow-sm"
             >
-              <RefreshCw className="w-4 h-4 mr-2" strokeWidth={1.5} />
-              REFRESH
+              <RefreshCw className="w-4 h-4 mr-2" strokeWidth={2} />
+              Refreh Data
             </Button>
             <Button
-              data-testid="retrain-button"
               onClick={handleRetrain}
               disabled={retraining}
-              className="bg-brand-blue hover:bg-black text-white rounded-none"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-md transition-all shadow-indigo-500/20"
             >
               {retraining ? (
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               ) : (
-                <Cpu className="w-4 h-4 mr-2" strokeWidth={1.5} />
+                <Cpu className="w-4 h-4 mr-2" strokeWidth={2} />
               )}
-              RETRAIN MODELS
+              Retrain Models
             </Button>
           </div>
         </div>
 
-        {/* Stats Grid - Bento Style */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8" data-testid="stats-grid">
-          {/* Total Reviews */}
-          <div className="card-swiss p-6">
+        {/* Bento Grid Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+          
+          {/* Total Reviews Card */}
+          <div className="card-modern p-6 bg-gradient-to-br from-indigo-500 to-violet-600 text-white border-0 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transform hover:-translate-y-1 transition-all duration-300">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-xs uppercase tracking-wider text-gray-500">Total Reviews</span>
-              <TrendingUp className="w-4 h-4 text-brand-blue" strokeWidth={1.5} />
+              <span className="text-xs uppercase tracking-wider font-bold text-indigo-100">Total Analyzed</span>
+              <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
+                <TrendingUp className="w-5 h-5 text-white" />
+              </div>
             </div>
-            <p className="font-heading text-4xl font-bold">{stats?.total_reviews || 0}</p>
+            <p className="font-heading text-5xl font-black mb-1">{stats?.total_reviews || 0}</p>
+            <p className="text-sm font-medium text-indigo-100 mt-2 flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5" /> Platform lifetime reviews
+            </p>
           </div>
 
           {/* Genuine Count */}
-          <div className="card-swiss p-6">
+          <div className="card-modern p-6 hover-lift border-emerald-100/50 bg-gradient-to-br from-white to-emerald-50/30">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-xs uppercase tracking-wider text-gray-500">Genuine</span>
-              <CheckCircle className="w-4 h-4 text-brand-genuine" strokeWidth={1.5} />
+              <span className="text-xs uppercase tracking-wider font-bold text-gray-500">Genuine Reviews</span>
+              <div className="p-2 bg-emerald-100 text-emerald-600 rounded-lg">
+                <CheckCircle className="w-5 h-5" strokeWidth={2} />
+              </div>
             </div>
-            <p className="font-heading text-4xl font-bold text-brand-genuine">
+            <p className="font-heading text-4xl font-black text-gray-900">
               {stats?.genuine_count || 0}
             </p>
-            <p className="text-sm text-gray-500 mt-1">{stats?.genuine_percentage || 0}%</p>
+            <div className="flex items-center gap-2 mt-3">
+              <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-0">{stats?.genuine_percentage || 0}%</Badge>
+              <span className="text-xs text-gray-400 font-medium">of total</span>
+            </div>
           </div>
 
           {/* Fake Count */}
-          <div className="card-swiss p-6">
+          <div className="card-modern p-6 hover-lift border-rose-100/50 bg-gradient-to-br from-white to-rose-50/30">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-xs uppercase tracking-wider text-gray-500">Fake</span>
-              <AlertTriangle className="w-4 h-4 text-brand-fake" strokeWidth={1.5} />
+              <span className="text-xs uppercase tracking-wider font-bold text-gray-500">Fake Reviews</span>
+              <div className="p-2 bg-rose-100 text-rose-600 rounded-lg">
+                <AlertTriangle className="w-5 h-5" strokeWidth={2} />
+              </div>
             </div>
-            <p className="font-heading text-4xl font-bold text-brand-fake">
+            <p className="font-heading text-4xl font-black text-gray-900">
               {stats?.fake_count || 0}
             </p>
-            <p className="text-sm text-gray-500 mt-1">{stats?.fake_percentage || 0}%</p>
+            <div className="flex items-center gap-2 mt-3">
+              <Badge className="bg-rose-100 text-rose-700 hover:bg-rose-200 border-0">{stats?.fake_percentage || 0}%</Badge>
+              <span className="text-xs text-gray-400 font-medium">of total</span>
+            </div>
           </div>
 
           {/* Average Confidence */}
-          <div className="card-swiss p-6">
+          <div className="card-modern p-6 hover-lift">
             <div className="flex items-center justify-between mb-4">
-              <span className="text-xs uppercase tracking-wider text-gray-500">Avg Confidence</span>
-              <BarChart3 className="w-4 h-4 text-brand-blue" strokeWidth={1.5} />
+              <span className="text-xs uppercase tracking-wider font-bold text-gray-500">Model Confidence</span>
+              <div className="p-2 bg-blue-50 text-blue-500 rounded-lg">
+                <BarChart3 className="w-5 h-5" strokeWidth={2} />
+              </div>
             </div>
-            <p className="font-heading text-4xl font-bold">{stats?.average_confidence || 0}%</p>
+            <div className="flex items-end gap-2">
+              <p className="font-heading text-4xl font-black text-gray-900">{stats?.average_confidence || 0}</p>
+              <span className="text-2xl font-bold text-gray-400 mb-1">%</span>
+            </div>
+            <Progress value={stats?.average_confidence} className="h-1.5 mt-4" />
           </div>
         </div>
 
         {/* Charts Row */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+          
           {/* Distribution Pie Chart */}
-          <div className="card-swiss p-6" data-testid="distribution-chart">
-            <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-100">
-              <h2 className="font-heading text-sm uppercase tracking-wider font-bold">
-                Review Distribution
+          <div className="card-modern p-6 lg:col-span-1">
+            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-100">
+              <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center">
+                <PieChart className="w-4 h-4 text-gray-500" />
+              </div>
+              <h2 className="font-heading text-sm uppercase tracking-wider font-bold text-gray-800">
+                Distribution
               </h2>
             </div>
             {stats?.total_reviews > 0 ? (
-              <div className="h-64" style={{ minHeight: '256px', minWidth: '100%' }}>
-                <ResponsiveContainer width="100%" height={256}>
+              <div className="h-64 flex flex-col justify-center">
+                <ResponsiveContainer width="100%" height={220}>
                   <PieChart>
                     <Pie
                       data={pieData}
                       cx="50%"
                       cy="50%"
-                      innerRadius={60}
-                      outerRadius={100}
-                      paddingAngle={2}
+                      innerRadius={65}
+                      outerRadius={90}
+                      paddingAngle={5}
                       dataKey="value"
+                      stroke="none"
                     >
                       {pieData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
+                         <Cell key={`cell-${index}`} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip 
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
+                      itemStyle={{ fontWeight: 600 }}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="flex justify-center gap-6 mt-4">
+                <div className="flex justify-center gap-6 mt-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-brand-genuine" />
-                    <span className="text-sm">Genuine ({stats?.genuine_count})</span>
+                    <div className="w-3 h-3 rounded-full bg-emerald-500" />
+                    <span className="text-sm font-medium text-gray-600">Genuine</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 bg-brand-fake" />
-                    <span className="text-sm">Fake ({stats?.fake_count})</span>
+                    <div className="w-3 h-3 rounded-full bg-rose-500" />
+                    <span className="text-sm font-medium text-gray-600">Fake</span>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="h-64 flex items-center justify-center text-gray-400">
-                No data to display
+              <div className="h-64 flex items-center justify-center text-gray-400 font-medium bg-gray-50/50 rounded-xl">
+                No data available
               </div>
             )}
           </div>
 
           {/* Model Performance */}
-          <div className="card-swiss p-6" data-testid="model-performance">
+          <div className="card-modern p-6 lg:col-span-2">
             <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100">
-              <h2 className="font-heading text-sm uppercase tracking-wider font-bold">
-                Model Performance
-              </h2>
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center">
+                  <TrendingUp className="w-4 h-4 text-indigo-600" />
+                </div>
+                <h2 className="font-heading text-sm uppercase tracking-wider font-bold text-gray-800">
+                  Model Accuracy (F1 Score)
+                </h2>
+              </div>
               {metrics?.best_model && (
-                <Badge className="rounded-none bg-brand-blue text-white font-heading text-xs">
-                  Best: {metrics.best_model.replace('_', ' ')}
+                <Badge className="bg-indigo-100 text-indigo-700 hover:bg-indigo-200 border-0 font-bold px-3 py-1 text-xs">
+                  ★ Best: {metrics.best_model.replace('_', ' ')}
                 </Badge>
               )}
             </div>
+            
             {modelMetricsData.length > 0 ? (
-              <div className="h-64" style={{ minHeight: '256px', minWidth: '100%' }}>
-                <ResponsiveContainer width="100%" height={256}>
-                  <BarChart data={modelMetricsData} layout="vertical">
-                    <XAxis type="number" domain={[0, 100]} />
-                    <YAxis type="category" dataKey="name" width={100} tick={{ fontSize: 12 }} />
-                    <Tooltip />
-                    <Bar dataKey="f1" fill="#002FA7" name="F1 Score" />
+              <div className="h-64 pt-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={modelMetricsData} layout="vertical" margin={{ top: 0, right: 30, left: 20, bottom: 0 }}>
+                    <XAxis type="number" domain={[0, 100]} hide />
+                    <YAxis 
+                      type="category" 
+                      dataKey="name" 
+                      width={120} 
+                      axisLine={false} 
+                      tickLine={false} 
+                      tick={{ fill: '#4b5563', fontSize: 13, fontWeight: 500 }} 
+                    />
+                    <Tooltip 
+                      cursor={{ fill: '#f3f4f6' }}
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                    />
+                    <Bar 
+                      dataKey="f1" 
+                      name="F1 Score" 
+                      radius={[0, 6, 6, 0]}
+                      barSize={24}
+                    >
+                      {modelMetricsData.map((entry, index) => (
+                        <Cell 
+                          key={`cell-${index}`} 
+                          fill={metrics?.best_model?.replace('_', ' ').toLowerCase() === entry.name.toLowerCase() ? '#4f46e5' : '#c7d2fe'} 
+                        />
+                      ))}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="h-64 flex items-center justify-center text-gray-400">
+              <div className="h-64 flex items-center justify-center text-gray-400 font-medium bg-gray-50/50 rounded-xl">
                 No metrics available
               </div>
             )}
           </div>
         </div>
 
-        {/* Model Metrics Detail */}
+        {/* Detailed Metrics Layout */}
         {modelMetricsData.length > 0 && (
-          <div className="card-swiss p-6 mb-8" data-testid="metrics-detail">
-            <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-100">
-              <h2 className="font-heading text-sm uppercase tracking-wider font-bold">
-                Detailed Metrics
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {modelMetricsData.map((model) => (
-                <div 
-                  key={model.name} 
-                  className={`p-4 border ${
-                    metrics?.best_model?.replace('_', ' ').toLowerCase() === model.name.toLowerCase()
-                      ? 'border-brand-blue bg-blue-50/30'
-                      : 'border-gray-200'
-                  }`}
-                >
-                  <h3 className="font-heading text-sm font-bold mb-4 flex items-center gap-2">
-                    {model.name}
-                    {metrics?.best_model?.replace('_', ' ').toLowerCase() === model.name.toLowerCase() && (
-                      <Badge className="rounded-none bg-brand-blue text-white text-[10px]">BEST</Badge>
-                    )}
-                  </h3>
-                  <div className="space-y-3">
-                    <div>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-gray-500">Accuracy</span>
-                        <span className="font-semibold">{model.accuracy}%</span>
-                      </div>
-                      <Progress value={model.accuracy} className="h-1.5" />
+          <div className="mb-10">
+            <h2 className="font-heading text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+              Deep Dive Analytics
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {modelMetricsData.map((model) => {
+                const isBest = metrics?.best_model?.replace('_', ' ').toLowerCase() === model.name.toLowerCase();
+                return (
+                  <div 
+                    key={model.name} 
+                    className={`card-modern p-6 transition-all duration-300 ${
+                      isBest ? 'ring-2 ring-indigo-500 shadow-lg shadow-indigo-500/10' : ''
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-6">
+                      <h3 className="font-heading text-lg font-bold text-gray-900">
+                        {model.name}
+                      </h3>
+                      {isBest && (
+                        <Badge className="bg-gradient-to-r from-indigo-500 to-violet-500 text-white border-0 shadow-sm">Top Performer</Badge>
+                      )}
                     </div>
-                    <div>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-gray-500">Precision</span>
-                        <span className="font-semibold">{model.precision}%</span>
-                      </div>
-                      <Progress value={model.precision} className="h-1.5" />
-                    </div>
-                    <div>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-gray-500">Recall</span>
-                        <span className="font-semibold">{model.recall}%</span>
-                      </div>
-                      <Progress value={model.recall} className="h-1.5" />
-                    </div>
-                    <div>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-gray-500">F1 Score</span>
-                        <span className="font-semibold">{model.f1}%</span>
-                      </div>
-                      <Progress value={model.f1} className="h-1.5" />
+                    
+                    <div className="space-y-5">
+                      {['accuracy', 'precision', 'recall', 'f1'].map((metric) => (
+                        <div key={metric}>
+                          <div className="flex justify-between text-sm font-semibold mb-2">
+                            <span className="text-gray-500 uppercase tracking-widest text-[10px]">{metric}</span>
+                            <span className="text-gray-900">{model[metric]}%</span>
+                          </div>
+                          <Progress 
+                            value={model[metric]} 
+                            className="h-2 bg-gray-100" 
+                            indicatorClassName={isBest ? "bg-indigo-500" : "bg-gray-400"}
+                          />
+                        </div>
+                      ))}
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
 
-        {/* Recent Activity */}
-        {stats?.recent_predictions && stats.recent_predictions.length > 0 && (
-          <div className="card-swiss p-6" data-testid="recent-activity">
-            <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-100">
-              <h2 className="font-heading text-sm uppercase tracking-wider font-bold">
-                Recent Activity
-              </h2>
-            </div>
-            <div className="space-y-3">
-              {stats.recent_predictions.map((pred, index) => (
-                <div
-                  key={pred.id || index}
-                  className="flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    {pred.prediction === "FAKE" ? (
-                      <AlertTriangle className="w-4 h-4 text-brand-fake" strokeWidth={1.5} />
-                    ) : (
-                      <CheckCircle className="w-4 h-4 text-brand-genuine" strokeWidth={1.5} />
-                    )}
-                    <Badge
-                      className={`rounded-none font-heading text-xs ${
-                        pred.prediction === "FAKE" ? "badge-fake" : "badge-genuine"
-                      }`}
-                    >
-                      {pred.prediction}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <span className="text-sm font-semibold">{pred.confidence}%</span>
-                    <span className="text-xs text-gray-400">{formatDate(pred.created_at)}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
